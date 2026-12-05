@@ -1,6 +1,7 @@
 * text=auto eol=lf
-*.ps1 text eol=crlf
-*.bat text eol=crlf
+*.ps1 text eol=crlf linguist-documentation
+*.bat text eol=crlf linguist-documentation
+*.md linguist-documentation
 *.jar binary
 *.zip binary
 *.png binary

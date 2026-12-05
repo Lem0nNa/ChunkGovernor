@@ -4,7 +4,9 @@ ChunkGovernor 是 Minecraft Java 1.21.11 的 Fabric 服务端模组。它把一�
 
 ## 安装
 
-在 Java 21 或更新版本运行的 **Minecraft 1.21.11 Fabric 专用服务端**安装 ChunkGovernor JAR，建议使用构建配置中的 Fabric Loader 0.20.1（元数据最低要求 0.20.0）。把 JAR 放进服务端 `mods/`，移出同一 mod ID `chunkgroups` 的旧文件。服务端本体无需 Fabric API 或客户端模组。可选的 [cgmap](https://github.com/Lem0nNa/cgmap) 提供客户端界面，安装前核对对应版本。
+运行环境需要 **Java 21 或更新版本**；源码构建使用 **JDK 25**（`build.gradle` 的 toolchain）。在 **Minecraft 1.21.11 Fabric 专用服务端**安装 ChunkGovernor JAR，建议使用构建配置中的 Fabric Loader 0.20.1（元数据最低要求 0.20.0）。把 JAR 放进服务端 `mods/`，移出同一 mod ID `chunkgroups` 的旧文件。服务端本体无需 Fabric API 或客户端模组。
+
+可选的 [CG Map](https://github.com/Lem0nNa/ChunkGovernorMap) 提供客户端地图界面，安装前核对对应版本。
 
 首次试用建议用副本世界。服务端关停后备份完整世界目录，升级后用 `/cg list`、`/cg status` 和 `/cg diag` 检查。
 
@@ -42,13 +44,20 @@ ChunkGovernor 是 Minecraft Java 1.21.11 的 Fabric 服务端模组。它把一�
 - 冻结保留受控计划刻的剩余延迟。恢复时会在首个符合条件的 tick 将可回放的延迟方块事件交回原版处理，不补跑暂停期间本应发生的常规 tick。
 - 边界邻居更新可能在冻结期间触发同步变化。需要保持微时序的机器，请在副本里验证冻结恢复和正常停机重启，尤其是 0t、跨组信号和活塞正在移动的场景。
 
-## 1.0.0-1.21.11 本次候选
+## 当前版本：1.0.0-1.21.11
+
+当前 Release 标签为 `v1.0.0-1.21.11`。它是重新定版的公开发布，不是从 1.1.0 回退；旧版本 `1.1.0+...` 仅作为历史记录保留，发布资产继续沿用已发布的连字符标签。
 
 - 恢复聊天地图的速度和模式操作，支持点击移除组内区块。
 - 调整高倍速下的实体推进和跨区块方块实体顺序，减少漏斗、矿车等运输组件在多轮推进时的时序偏差。
 - 对 320 熔炉组做了 500% 实服对照。隔离存档中投入 60 个圆石，续跑排空后在产物箱收齐 60 个石头。该用例覆盖这套机器的运行过程。其他 0t 机器、跨维度传送及异常停机恢复仍待验证。
 
-安装包与版本变更见 [发布说明](docs/RELEASE.md) 和 [更新日志](CHANGELOG.md)。
+发布包使用 ASCII 文件名。GitHub Release 同时提供：
+
+- `chunkgovernor-1.0.0-1.21.11.jar`：直接放入服务端 `mods/`；
+- `ChunkGovernor-1.0.0-1.21.11-release.zip`：包含 JAR、源码、文档的完整发布包。
+
+安装、兼容性与附件说明见 [中文发布说明](docs/RELEASE-NOTES-ZH.md)，版本变更见 [更新日志](CHANGELOG.md)。
 
 ## 文档
 
@@ -58,10 +67,10 @@ ChunkGovernor 是 Minecraft Java 1.21.11 的 Fabric 服务端模组。它把一�
 | 完整命令索引 | [命令表](docs/COMMANDS.md) |
 | 运行语义、源码入口和回归审查 | [维护与审查指南](docs/MAINTAINERS.md) |
 | 本地构建、自动化测试 | [构建说明](docs/BUILDING.md) · [测试入口](tests/README.md) · [可选客户端](docs/CGMAP.md) |
-| 本次候选与 GitHub 发布步骤 | [发布准备](docs/RELEASE.md) |
+| 当前版本发布说明 | [中文发布说明](docs/RELEASE-NOTES-ZH.md) |
+| 维护者发布流程 | [发布 Runbook](docs/RELEASE.md) |
 
 本分支面向 Minecraft 1.21.11。其他 Minecraft 版本请查看 [各版本 Release](https://github.com/Lem0nNa/ChunkGovernor/releases)。项目采用 [MIT 许可证](LICENSE)。
-
 
 ## 当前修订与路线图
 

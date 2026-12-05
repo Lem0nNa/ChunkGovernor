@@ -5,6 +5,8 @@ out/
 *.class
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+*-release.zip
+ChunkGovernor-*-release.zip
 
 # Local server / test worlds
 run/
