@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "chunkgroups.ext.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "server": [
+    "RandomTickGateMixin",
+    "ServerLevelTickScopeMixin",
+    "BlockEntityCostMixin",
+    "ScheduledCostMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

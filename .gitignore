@@ -1,0 +1,71 @@
+# Build output
+build/
+dist/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local server / test worlds
+run/
+server/
+world/
+world-*/
+logs/
+crash-reports/
+mods/
+libraries/
+versions/
+run/config/
+usercache.json
+whitelist.json
+ops.json
+banned-ips.json
+banned-players.json
+eula.txt
+server.properties
+session.lock
+
+# Local toolchain / dependencies
+libs/
+server-*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*-inner.jar
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / temp
+*.log
+*.tmp
+*.bak
+*.err
+hs_err_pid*
+replay_pid*
+# local handoff reference
+handoff-random-tick-cost/
+
+# Gradle
+.gradle/
+.gradle-test/
+.kotlin/
+
+# Private maintainer docs
+docs/internal/
+docs/命名与定位.md
+docs/GITHUB发布清单.md
+docs/MSPT配额设计.md
+docs/玩家配额与MSPT-设计讨论.md
+docs/移植评估.md
+docs/维护-1.3.1-重构.md
+docs/设计-*.md

@@ -1,0 +1,35 @@
+name: Feature request
+description: 提议新功能或行为调整
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 当前哪里不方便/不够用？不要直接跳到实现
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 命令/面板/配置/数据结构，越具体越好
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: 兼容性/迁移
+      description: 是否改 `chunkgroups.json`、命令语法、mod id、数据版本？
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自检
+      options:
+        - label: 已搜索现有 Issue/文档，不是重复请求
+          required: true

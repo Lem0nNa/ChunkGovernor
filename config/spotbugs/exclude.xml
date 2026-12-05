@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs 豁免清单。
+
+  规则：只写“确认是误报 / 场景不适用”的条目，每条都带一句理由。
+  “先豁免、以后再说”的条目一律不许进这个文件 —— 那等于把闸门关掉。
+
+  另外：首轮扫描真找出了 10 个“只写不读”的死字段（Diag 的 gateCalls/beTicks、
+  CostTiming 的三个 *Start、Group 的 lastGuardFrom/To），以及 2 处 dead store。
+  它们都是直接删掉的，不在这个文件里 —— 能修的不豁免。
+-->
+<FindBugsFilter>
+    <!--
+      MALICIOUS_CODE（MS_*：mutable static / 应 package protected / 非 final 常量 等）整类豁免。
+
+      理由：这组检测器的前提是“不可信代码可能和你在同一个 JVM 里，通过反射改你的静态字段”。
+      Fabric 模组跑在玩家自己的服务端里，全在同一信任域，没有 SecurityManager。
+      这些常量（Teams 的配额/阈值、Diag 的计数器）本来就是设计成可热改/可累加的。
+    -->
+    <Match>
+        <Bug category="MALICIOUS_CODE"/>
+    </Match>
+
+    <!--
+      BC_IMPOSSIBLE_CAST：Mixin 里的经典写法 ——
+        ((ServerLevel)(Object)this).foo()   /   ((ServerLevel)(Object)this)
+      javac 看到的是 "this" 属于某个 Mixin 辅助类，类型上不可能转成目标类；
+      但二进制层面 Mixin 会把这个类的方法体织进目标类，运行时 this 就是 ServerLevel。
+      SpotBugs 看不到织入这一步，所以必然判 impossible。
+    -->
+    <Match>
+        <Bug pattern="BC_IMPOSSIBLE_CAST"/>
+        <Class name="~chunkgroups\.(ext\.)?mixin\..*"/>
+    </Match>
+
+    <!--
+      BC_UNCONFIRMED_CAST：把 MC 对象转成“mixin 生成的 accessor 接口”
+      （LevelChunkTicksAccessor / LevelTicksAccessor / LevelAccessor）。
+      这些接口在开发期不存在、运行时由 Mixin 挂到目标类上，所以 SpotBugs 认为“可能失败”。
+      失败的可能性为 0：mixin 配置里它们都是 required（启动即挂，挂不上服务端起不来）。
+    -->
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+        <Class name="chunkgroups.execution.minecraft.TurboService"/>
+    </Match>
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+        <Class name="chunkgroups.Groups"/>
+    </Match>
+    <!-- apply/offsetOf 读取由 required Mixin 注入到原版队列和索引的 accessor。 -->
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+        <Class name="chunkgroups.execution.minecraft.ScheduledShiftService"/>
+        <Method name="apply"/>
+    </Match>
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+        <Class name="chunkgroups.execution.minecraft.ScheduledShiftService"/>
+        <Method name="offsetOf"/>
+    </Match>
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+        <Class name="chunkgroups.execution.minecraft.ScheduledShiftService"/>
+        <Method name="parkOnOverflow"/>
+    </Match>
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+        <Class name="chunkgroups.execution.minecraft.ScheduledShiftService"/>
+        <Method name="wrap"/>
+    </Match>
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+        <Class name="chunkgroups.execution.minecraft.ScheduledShiftService"/>
+        <Method name="resetIfActiveQueueEmpty"/>
+    </Match>
+
+    <!--
+      ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD：Diag 的计数器是进程级统计，
+      由各 Service 的实例方法（TurboService.pass / Quotas.mitigate / TicketService.settleAfterTick…）
+      自增。改成实例字段没有意义（Service 是单例、且 mixin 侧也要读），
+      而这些自增全在服务端主线程，不存在竞态。
+    -->
+    <Match>
+        <Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/>
+    </Match>
+
+    <!--
+      PA_PUBLIC_PRIMITIVE_ATTRIBUTE：这些字段是**刻意** public 的
+      —— ExtRuntime.currentDim / gameTime 由 mixin 直接写（每 tick 数千次，绕开 setter）；
+      Teams.serverBudgetMs / reserveMs / checkIntervalTicks 由命令层直接改（热调参）。
+      封成 private + getter 只会给热路径加一层调用，收益为零。
+    -->
+    <Match>
+        <Bug pattern="PA_PUBLIC_PRIMITIVE_ATTRIBUTE"/>
+        <Class name="chunkgroups.ext.ExtRuntime"/>
+    </Match>
+    <Match>
+        <Bug pattern="PA_PUBLIC_PRIMITIVE_ATTRIBUTE"/>
+        <Class name="chunkgroups.core.Teams"/>
+    </Match>
+    <Match>
+        <Bug pattern="PA_PUBLIC_PRIMITIVE_ATTRIBUTE"/>
+        <Class name="chunkgroups.ext.Metrics"/>
+    </Match>
+
+    <!--
+      ES_COMPARING_PARAMETER_STRING_WITH_EQ：CostMeter.add 的 `dim == hotDim`。
+      hotDim 存的是 LevelRegistry.id() 的返回值，且 id() 做了 intern；mixin 热路径传进来的
+      是同一个实例。这里用 == 是为了每个采样点省一次 equals（这是每 tick 上万次的方法）。
+      即使调用方意外传入未 intern 的字符串，最坏结果也只是“没命中缓存、走慢路径”，不会错。
+    -->
+    <Match>
+        <Bug pattern="ES_COMPARING_PARAMETER_STRING_WITH_EQ"/>
+        <Class name="chunkgroups.ext.CostMeter"/>
+    </Match>
+
+    <!--
+      FS_FORMAT_STRING：Menu / Dash 用 String.format 拼多行面板，里面是 '\n' 而不是 '%n'。
+      SpotBugs 认为应跟随平台换行；但这里是 Minecraft 聊天文本（客户端按 '\n' 断行，
+      换成 %n 会带上 Windows 的 \r\n，反而在游戏里显示成方块）。
+    -->
+    <Match>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+        <Class name="chunkgroups.ui.Dash"/>
+    </Match>
+    <Match>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+        <Class name="chunkgroups.ui.Menu"/>
+    </Match>
+
+    <!--
+      DM_GC：{@code /cg mem} 里的 System.gc() 是这条命令的**目的**本身
+      （先强制回收再读 Runtime 数字，否则看到的全是未回收的垃圾）。
+      它不跑在 tick 循环里，只在 OP 手动执行时触发，且已 Thread.sleep(50) 等回收结束。
+    -->
+    <Match>
+        <Bug pattern="DM_GC"/>
+        <Class name="chunkgroups.command.InspectCommands"/>
+    </Match>
+    <!--
+      DM_STRING_CTOR：仅豁免测试类。DimIdsTest 里 `new String("minecraft:overworld")`
+      是**故意**的 —— 要证的就是“每次调用都新建实例的情况下，缓存仍然只算一次并且 intern 生效”。
+      换成字面量（常量池同一实例）这条测试就失去意义了。
+    -->
+    <Match>
+        <Bug pattern="DM_STRING_CTOR"/>
+        <Class name="~.*Test"/>
+    </Match>
+</FindBugsFilter>

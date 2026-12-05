@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "chunkgroups",
+  "version": "${version}",
+  "name": "ChunkGovernor",
+  "description": "Group-based chunk tick control, team MSPT budgets, random tick and cost metering for Fabric servers.",
+  "authors": [
+    "Lem0nNa"
+  ],
+  "license": "MIT",
+  "contact": {
+    "homepage": "https://github.com/Lem0nNa/chunkgovernor",
+    "sources": "https://github.com/Lem0nNa/chunkgovernor",
+    "issues": "https://github.com/Lem0nNa/chunkgovernor/issues"
+  },
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "chunkgroups.GroupMod"
+    ]
+  },
+  "mixins": [
+    "chunkgroups.mixins.json",
+    "chunkgroups-ext.mixins.json"
+  ],
+  "custom": {
+    "lithium:options": {
+      "mixin.world.tick_scheduler": false
+    }
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "1.21.11"
+  }
+}

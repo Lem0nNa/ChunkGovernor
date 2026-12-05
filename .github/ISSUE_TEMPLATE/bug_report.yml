@@ -1,0 +1,67 @@
+name: Bug report
+description: 报告可复现的崩溃、卡服、配额/冻结/加速异常
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先确认不是 `pause-when-empty-seconds`、`forceload`、其他优化模组或客户端模组导致的。
+        不要贴服务器 IP、token、玩家隐私。
+  - type: input
+    id: version
+    attributes:
+      label: ChunkGroups 版本
+      placeholder: "1.0.0+26.3"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Minecraft / Fabric / Java
+      placeholder: "26.3 / Fabric Loader 0.20.1 / JDK 25"
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: 相关模组
+      description: 特别注明 Carpet、C2ME、Lithium、FTB Chunks 等
+      placeholder: "carpet 26.3, c2me ..., lithium ..."
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 包含组名、状态、速度、随机刻、区块坐标；能用命令复现最好
+      placeholder: |
+        1. /cg create test
+        2. /cg addat test 0 0
+        3. /cg always test
+        4. /cg speed test 500
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志/崩溃报告
+      description: 贴 `latest.log` 相关片段或 crash report；不要贴完整世界/玩家数据
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自检
+      options:
+        - label: 已确认不是空服暂停/forceload/其他模组导致
+          required: true
+        - label: 已尝试最新 Release
+          required: true

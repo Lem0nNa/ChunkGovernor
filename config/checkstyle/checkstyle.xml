@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  质量闸门：只放“几乎不会误报、但一旦违反就说明有真问题”的规则。
+
+  刻意不做的事（否则首轮就是几千条噪音，闸门会被迫关掉，等于没有）：
+    * 不查缩进/空格/花括号位置这类纯审美问题；
+    * 不强制 Javadoc（本项目的注释密度已经远超平均，强制只会催生废话）；
+    * 不限制方法长度/复杂度（ChunkOps 这类“长但线性”的方法拆开后更难读）。
+  这些留给 SpotBugs（真 bug 模式）和 code review 覆盖。
+-->
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="warning"/>
+    <property name="fileExtensions" value="java"/>
+
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="true"/>
+    </module>
+
+    <module name="LineLength">
+        <property name="max" value="140"/>
+        <property name="ignorePattern" value="^package.*|^import.*|^ *\* *http|^\s*//\s*https?"/>
+    </module>
+
+    <module name="RegexpSingleline">
+        <!-- 行尾空白：diff 噪音的主要来源 -->
+        <property name="format" value="\s+$"/>
+        <property name="message" value="行尾有多余空白"/>
+        <property name="fileExtensions" value="java"/>
+    </module>
+
+    <module name="TreeWalker">
+        <module name="AvoidStarImport"/>
+        <module name="RedundantImport"/>
+        <module name="UnusedImports">
+            <property name="processJavadoc" value="true"/>
+        </module>
+
+        <module name="NeedBraces">
+            <property name="allowSingleLineStatement" value="true"/>
+        </module>
+
+        <module name="EmptyStatement"/>
+
+        <!-- 字符串用 == 比：1.1.0 那个“维度 id 缓存永不命中”的坑就是这类问题的高危区 -->
+        <module name="StringLiteralEquality"/>
+
+        <module name="SimplifyBooleanExpression"/>
+        <module name="SimplifyBooleanReturn"/>
+
+        <module name="EqualsHashCode"/>
+        <module name="CovariantEquals"/>
+
+        <module name="FallThrough"/>
+        <module name="DefaultComesLast"/>
+    </module>
+</module>

@@ -1,0 +1,162 @@
+plugins {
+    id 'fabric-loom' version '1.19.4'
+    id 'maven-publish'
+    // ---- 质量闸门（只在构建期生效，不进 jar、不改变运行时行为）----
+    id 'checkstyle'
+    id 'com.github.spotbugs' version '6.5.15'
+    id 'jacoco'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // 本机到官方源偶发 TLS 超时，阿里云 public 兜一层；找不到会自动回落下一仓库
+    maven { url = 'https://maven.aliyun.com/repository/public' }
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    compileOnly 'com.github.spotbugs:spotbugs-annotations:4.10.5'
+}
+
+sourceSets {
+    test {
+        java.srcDir 'tests/java'
+    }
+}
+
+// ---------------------------------------------------------------- 测试 + 覆盖率
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    // 报告与覆盖率数据都进 build，便于 CI / 本地直接看
+    reports {
+        html.required = true
+        junitXml.required = true
+    }
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+jacoco {
+    toolVersion = '0.8.16'
+}
+
+tasks.named('jacocoTestReport', JacocoReport) {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+    // 只统计本模组自己的类，别把 Minecraft / Fabric 的字节码算进来
+    classDirectories.setFrom(
+            files(classDirectories.files.collect {
+                fileTree(dir: it, exclude: ['**/mixin/**', '**/Mod*.class'])
+            })
+    )
+}
+
+// 覆盖率门槛：只对“纯逻辑类”设，整体不设。
+// 理由：本模组 80% 的代码是命令层/服务端粘合，只有真开服跑 RCON 才走得到；
+// 对它们设行覆盖门槛只会逼迫写“为了覆盖率而覆盖率”的空测试。
+// 纯逻辑类（不碰 ServerLevel/命令源）必须 ≥90%，否则新逻辑等于没人守。
+tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification) {
+    dependsOn tasks.named('test')
+    executionData.setFrom(file("$buildDir/jacoco/test.exec"))
+    sourceDirectories.setFrom(files(sourceSets.main.java.srcDirs))
+    classDirectories.setFrom(files(sourceSets.main.output.classesDirs.collect {
+        fileTree(dir: it, include: [
+                'chunkgroups/core/Cooldown.class',
+                'chunkgroups/core/DimIds.class',
+                'chunkgroups/core/GroupSnapshot.class',
+                'chunkgroups/logic/NearGroups.class',
+                'chunkgroups/logic/DutyMath.class',
+                'chunkgroups/command/Fmt.class'
+        ])
+    }))
+    violationRules {
+        rule {
+            element = 'CLASS'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.9
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 静态分析
+checkstyle {
+    toolVersion = '10.26.1'
+    configFile = file('config/checkstyle/checkstyle.xml')
+    ignoreFailures = false
+    maxWarnings = 0
+    maxErrors = 0 // severity=error 的违规也算失败：闸门零容忍，不留“容忍 1000 条”的口子
+}
+
+spotbugs {
+    toolVersion = '4.10.5'
+    effort = 'max'
+    reportLevel = 'medium'
+    excludeFilter = file('config/spotbugs/exclude.xml')
+    ignoreFailures = false
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('checkstyleMain'),
+            tasks.named('checkstyleTest'),
+            tasks.named('spotbugsMain'),
+            tasks.named('jacocoTestReport'),
+            tasks.named('jacocoTestCoverageVerification')
+}
+
+// ---------------------------------------------------------------- 打包
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+
+}
+
+jar {
+    from('LICENSE') {
+        rename { "LICENSE-${project.name}" }
+    }
+}
+
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+    repositories {
+        // GitHub Packages can be added here later.
+    }
+}
