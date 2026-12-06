@@ -104,6 +104,6 @@ ChunkGovernor 已在 Lithium、Carpet、C2ME 同装环境下通过实服冒烟�
 ## 反馈与交流
 
 - GitHub Issues：[https://github.com/Lem0nNa/ChunkGovernor/issues](https://github.com/Lem0nNa/ChunkGovernor/issues)
-- QQ 交流群：待公布
+- QQ 交流群：`1134303948`
 
 [MIT 许可证](LICENSE)
