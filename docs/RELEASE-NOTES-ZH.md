@@ -1,6 +1,6 @@
 # ChunkGovernor 1.0.1-1.21.11 发布说明
 
-面向服主与玩家的中文发布说明。维护者发布步骤见 [RELEASE.md](RELEASE.md)。
+面向服主与玩家的中文发布说明。维护者发布步骤见 [RELEASE.md](https://github.com/Lem0nNa/ChunkGovernor/blob/main/docs/RELEASE.md)。
 
 ## 本版要点
 
