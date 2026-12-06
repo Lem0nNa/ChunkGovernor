@@ -1,10 +1,10 @@
 # 发布 Runbook（维护者）
 
-面向维护者的 ChunkGovernor 1.21.11 发布流程。当前发布标识：`1.0.0-1.21.11`，Release 标签：`v1.0.0-1.21.11`。
+面向维护者的 ChunkGovernor 1.21.11 发布流程。当前发布标识：`1.0.1-1.21.11`，Release 标签：`v1.0.1-1.21.11`。
 
 ## 1. 发布前检查
 
-- [ ] 确认 `gradle.properties` 的 `mod_version=1.0.0-1.21.11`、`minecraft_version=1.21.11`、`loader_version=0.20.1`。
+- [ ] 确认 `gradle.properties` 的 `mod_version=1.0.1-1.21.11`、`minecraft_version=1.21.11`、`loader_version=0.20.1`。
 - [ ] 确认 README、CHANGELOG、`docs/RELEASE-NOTES-ZH.md` 的版本号一致。
 - [ ] 确认没有“候选”“rc”措辞；正式 Release 不勾选 pre-release。
 - [ ] 在副本世界跑一次 `/cg list`、`/cg status`、`/cg diag` 冒烟。
@@ -16,7 +16,7 @@
 ```powershell
 .\gradlew.bat check
 .\gradlew.bat build
-Get-FileHash .\build\libs\chunkgovernor-1.0.0-1.21.11.jar -Algorithm SHA256
+Get-FileHash .\build\libs\chunkgovernor-1.0.1-1.21.11.jar -Algorithm SHA256
 ```
 
 Linux/macOS：
@@ -24,17 +24,17 @@ Linux/macOS：
 ```bash
 ./gradlew check
 ./gradlew build
-sha256sum build/libs/chunkgovernor-1.0.0-1.21.11.jar
+sha256sum build/libs/chunkgovernor-1.0.1-1.21.11.jar
 ```
 
 构建要求 **JDK 25**；运行只要求 **Java 21+**。版本号来自 `gradle.properties`，不要把旧 JAR 名写死在脚本里。
 
 ```powershell
 git add README.md CHANGELOG.md docs
-git commit -m "Prepare 1.0.0-1.21.11 release"
+git commit -m "Prepare 1.0.1-1.21.11 release"
 git push origin main
-git tag v1.0.0-1.21.11
-git push origin refs/tags/v1.0.0-1.21.11
+git tag v1.0.1-1.21.11
+git push origin refs/tags/v1.0.1-1.21.11
 ```
 
 如果 tag 已存在，不要 force-move；新建补丁版本标签。
@@ -44,28 +44,28 @@ git push origin refs/tags/v1.0.0-1.21.11
 发布资产：
 
 ```text
-build/libs/chunkgovernor-1.0.0-1.21.11.jar
-ChunkGovernor-1.0.0-1.21.11-release.zip
+build/libs/chunkgovernor-1.0.1-1.21.11.jar
+ChunkGovernor-1.0.1-1.21.11-release.zip
 SHA256SUMS.txt
 ```
 
 生成校验文件：
 
 ```powershell
-Get-FileHash .\chunkgovernor-1.0.0-1.21.11.jar -Algorithm SHA256
-Get-FileHash .\ChunkGovernor-1.0.0-1.21.11-release.zip -Algorithm SHA256
+Get-FileHash .\chunkgovernor-1.0.1-1.21.11.jar -Algorithm SHA256
+Get-FileHash .\ChunkGovernor-1.0.1-1.21.11-release.zip -Algorithm SHA256
 ```
 
 `SHA256SUMS.txt` 使用 `<hash>  <filename>` 两空格格式。上传后从 Release 页面重新下载一次，核对 JAR 能启动、README 与仓库一致。
 
 ```powershell
-gh release create v1.0.0-1.21.11 `
-  .\chunkgovernor-1.0.0-1.21.11.jar `
-  .\ChunkGovernor-1.0.0-1.21.11-release.zip `
+gh release create v1.0.1-1.21.11 `
+  .\chunkgovernor-1.0.1-1.21.11.jar `
+  .\ChunkGovernor-1.0.1-1.21.11-release.zip `
   .\SHA256SUMS.txt `
   --repo Lem0nNa/ChunkGovernor `
   --verify-tag `
-  --title "ChunkGovernor 1.0.0 for Minecraft 1.21.11" `
+  --title "ChunkGovernor 1.0.1 for Minecraft 1.21.11" `
   --notes-file .\docs\RELEASE-NOTES-ZH.md
 ```
 

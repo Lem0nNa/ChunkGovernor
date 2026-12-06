@@ -67,6 +67,11 @@ final class RandomTickCommand {
         if (!CommandSupport.canManage(src, group)) {
             return CommandSupport.notYours(src, group);
         }
+        if (chunkgroups.core.Teams.isVanillaLocked()) {
+            return CommandSupport.fail(src,
+                    "当前已启用纯原版模式（" + chunkgroups.core.Teams.vanillaModeLabel()
+                            + "），随机刻已锁定为原版 1×");
+        }
         if (Groups.hasAccountingFault(group)) {
             return CommandSupport.fail(src, "组存在未确认的账务故障，请先 /cg ack");
         }
@@ -96,6 +101,10 @@ final class RandomTickCommand {
         };
         if (mode == null) {
             return CommandSupport.fail(src, "模式只支持 follow-speed / vanilla-parity / off");
+        }
+        if (chunkgroups.core.Teams.isVanillaLocked() && mode != RandomTickControl.Mode.VANILLA_PARITY) {
+            return CommandSupport.fail(src,
+                    "当前已启用纯原版模式，随机刻锁定为 vanilla-parity；如需切换请先 /cg vanilla off");
         }
         RandomTickControl.INSTANCE.setMode(mode);
         Groups.save();

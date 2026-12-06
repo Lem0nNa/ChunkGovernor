@@ -252,7 +252,8 @@ public final class Quotas {
             if (ref == null) {
                 return;
             }
-            int next = QuotaPolicy.nextSpeed(from);
+            int next = Teams.isStrictVanilla()
+                    ? (from > 0 ? 0 : -1) : QuotaPolicy.nextSpeed(from);
             if (next >= 0) {
                 Groups.setSpeed(worst, next);
                 action = "降到 " + next + "%";
@@ -309,7 +310,8 @@ public final class Quotas {
         CostService.Billed billed = details.billed();
         internal = true;
         try {
-            int next = QuotaPolicy.nextSpeed(from);
+            int next = Teams.isStrictVanilla()
+                    ? (from > 0 ? 0 : -1) : QuotaPolicy.nextSpeed(from);
             ServerLevelRef ref = levelOf(worst);
             if (ref == null) {
                 return;

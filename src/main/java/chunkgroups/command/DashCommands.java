@@ -201,6 +201,9 @@ public final class DashCommands {
                             if (group == null) {
                                 return CommandSupport.noGroup(ctx.getSource());
                             }
+                            if (!CommandSupport.canManage(ctx.getSource(), group)) {
+                                return CommandSupport.notYours(ctx.getSource(), group);
+                            }
                             return render(ctx.getSource(),
                                     () -> Dash.chunks(ctx.getSource(), group, null, 1));
                         })
@@ -211,6 +214,9 @@ public final class DashCommands {
                                                     StringArgumentType.getString(ctx, "name"));
                                             if (group == null) {
                                                 return CommandSupport.noGroup(ctx.getSource());
+                                            }
+                                            if (!CommandSupport.canManage(ctx.getSource(), group)) {
+                                                return CommandSupport.notYours(ctx.getSource(), group);
                                             }
                                             int page = IntegerArgumentType.getInteger(ctx, "page");
                                             return render(ctx.getSource(),

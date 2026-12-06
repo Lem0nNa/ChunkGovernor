@@ -1,6 +1,7 @@
 package chunkgroups.mixin;
 
 import chunkgroups.Groups;
+import chunkgroups.ext.ExtRuntime;
 import chunkgroups.logic.ChunkGroup;
 import chunkgroups.logic.GroupPolicy;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,7 @@ public abstract class LithiumHopperSleepMixin {
             return;
         }
         BlockPos pos = hopper.getBlockPos();
-        String owner = Groups.ownerOf(Groups.dim(level), pos.getX() >> 4, pos.getZ() >> 4);
+        String owner = ExtRuntime.ownerOf(Groups.dim(level), pos.getX() >> 4, pos.getZ() >> 4);
         ChunkGroup group = owner == null ? null : Groups.get(owner);
         if (group != null && GroupPolicy.turboExtraPasses(group.state, group.runtime.active,
                 group.runtime.holding, group.speedPercent) > 0) {

@@ -38,6 +38,69 @@ public final class Teams {
 
     public static QuotaMode quotaMode = QuotaMode.ENFORCE;
 
+    /** 纯原版治理模式：OFF=全功能；THROTTLE=禁超频/锁原版随机刻且允许0/25/50/75/100降速；STRICT=仅允许0/100启停。 */
+    public enum VanillaMode {
+        OFF, THROTTLE, STRICT
+    }
+
+    public static VanillaMode vanillaMode = VanillaMode.OFF;
+
+    public static boolean isVanillaLocked() {
+        return vanillaMode != VanillaMode.OFF;
+    }
+
+    public static boolean isStrictVanilla() {
+        return vanillaMode == VanillaMode.STRICT;
+    }
+
+    public static String vanillaModeLabel() {
+        return switch (vanillaMode) {
+            case OFF -> "off（全功能）";
+            case THROTTLE -> "throttle（纯原版·允许0/25/50/75/100降速）";
+            case STRICT -> "strict（纯原版·仅0/100启停）";
+        };
+    }
+
+    public static String validateSpeed(int percent) {
+        return switch (vanillaMode) {
+            case OFF -> null;
+            case THROTTLE -> {
+                if (percent > 100) {
+                    yield "当前为纯原版限流模式（vanilla=throttle），速度上限为 100%（允许 0/25/50/75/100）";
+                }
+                if (percent != 0 && percent != 25 && percent != 50 && percent != 75 && percent != 100) {
+                    yield "当前为纯原版限流模式（vanilla=throttle），速度仅允许 0 / 25 / 50 / 75 / 100%";
+                }
+                yield null;
+            }
+            case STRICT -> (percent == 0 || percent == 100)
+                    ? null
+                    : "当前为纯原版启停模式（vanilla=strict），速度仅允许 0%（冻结）或 100%（原速）";
+        };
+    }
+
+    public static int normalizeSpeedForMode(int percent, VanillaMode mode) {
+        return switch (mode) {
+            case OFF -> percent;
+            case STRICT -> percent <= 0 ? 0 : 100;
+            case THROTTLE -> {
+                if (percent <= 0) {
+                    yield 0;
+                }
+                if (percent >= 100) {
+                    yield 100;
+                }
+                if (percent >= 75) {
+                    yield 75;
+                }
+                if (percent >= 50) {
+                    yield 50;
+                }
+                yield percent >= 25 ? 25 : 0;
+            }
+        };
+    }
+
     /** 队伍模型。 */
     public static final class Team {
         public final String name;
@@ -507,6 +570,7 @@ public final class Teams {
         o.addProperty("reserveMs", reserveMs);
         o.addProperty("defaultQuotaMs", defaultQuotaMs);
         o.addProperty("mode", quotaMode.name());
+        o.addProperty("vanillaMode", vanillaMode.name());
         o.addProperty("checkIntervalTicks", checkIntervalTicks);
         o.addProperty("overFactor", overFactor);
         o.addProperty("overStrikes", overStrikes);
@@ -549,6 +613,7 @@ public final class Teams {
         int reserveMs = 20;
         double defaultQuotaMs = 0;
         QuotaMode quotaMode = QuotaMode.ENFORCE;
+        VanillaMode vanillaMode = VanillaMode.OFF;
         int checkIntervalTicks = 100;
         double overFactor = 1.10;
         int overStrikes = 2;
@@ -576,6 +641,14 @@ public final class Teams {
                             config.get("mode").getAsString().toUpperCase(java.util.Locale.ROOT));
                 } catch (IllegalArgumentException ignored) {
                     quotaMode = QuotaMode.ENFORCE;
+                }
+            }
+            if (config.has("vanillaMode") && config.get("vanillaMode").isJsonPrimitive()) {
+                try {
+                    vanillaMode = VanillaMode.valueOf(
+                            config.get("vanillaMode").getAsString().toUpperCase(java.util.Locale.ROOT));
+                } catch (IllegalArgumentException ignored) {
+                    vanillaMode = VanillaMode.OFF;
                 }
             }
             checkIntervalTicks = config.has("checkIntervalTicks")
@@ -686,7 +759,7 @@ public final class Teams {
         }
         invites.values().removeIf(t -> !teams.containsKey(t) || SERVER_TEAM.equals(t));
         return new LoadedSettings(teams, invites, processedRequests, serverBudgetMs, reserveMs,
-                defaultQuotaMs, quotaMode, checkIntervalTicks, overFactor, overStrikes,
+                defaultQuotaMs, quotaMode, vanillaMode, checkIntervalTicks, overFactor, overStrikes,
                 emergencyIntervalTicks, emergencyMsptFactor, emergencyStrikes, maxChunksPerGroup,
                 maxChunksPerTeam, randomMode, randomMax, randomCharge, costReal);
     }
@@ -694,7 +767,8 @@ public final class Teams {
     record LoadedSettings(Map<String, Team> teams, Map<UUID, String> invites,
                                   Set<String> processedRequests,
                                   int serverBudgetMs, int reserveMs, double defaultQuotaMs,
-                                  QuotaMode quotaMode, int checkIntervalTicks, double overFactor,
+                                  QuotaMode quotaMode, VanillaMode vanillaMode,
+                                  int checkIntervalTicks, double overFactor,
                                   int overStrikes, int emergencyIntervalTicks, double emergencyMsptFactor,
                                   int emergencyStrikes, int maxChunksPerGroup, int maxChunksPerTeam,
                                   RandomTickControl.Mode randomMode, int randomMax,
@@ -710,6 +784,7 @@ public final class Teams {
             Teams.reserveMs = reserveMs;
             Teams.defaultQuotaMs = defaultQuotaMs;
             Teams.quotaMode = quotaMode;
+            Teams.vanillaMode = vanillaMode;
             Teams.checkIntervalTicks = checkIntervalTicks;
             Teams.overFactor = overFactor;
             Teams.overStrikes = overStrikes;
@@ -718,7 +793,8 @@ public final class Teams {
             Teams.emergencyStrikes = emergencyStrikes;
             Teams.maxChunksPerGroup = maxChunksPerGroup;
             Teams.maxChunksPerTeam = maxChunksPerTeam;
-            RandomTickControl.INSTANCE.setMode(randomMode);
+            RandomTickControl.INSTANCE.setMode(vanillaMode != VanillaMode.OFF
+                    ? RandomTickControl.Mode.VANILLA_PARITY : randomMode);
             RandomTickControl.INSTANCE.setMax(randomMax);
             RandomTickControl.INSTANCE.setCharge(randomCharge);
             CostMeter.INSTANCE.setRealEnabled(costReal);

@@ -72,7 +72,7 @@ public record GroupSnapshot(
         target.dimension = dimension;
         target.owner = owner;
         target.state = state;
-        target.speedPercent = speedPercent;
+        target.speedPercent = Teams.normalizeSpeedForMode(speedPercent, Teams.vanillaMode);
         target.randomTicks = randomTicks;
         target.budgetChunks = budgetChunks;
         target.activate = activate;

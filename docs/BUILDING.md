@@ -22,7 +22,7 @@ Windows：
 ```powershell
 .\gradlew.bat build
 # 产物：build\libs\chunkgovernor-<version>.jar
-# 当前版本：build\libs\chunkgovernor-1.0.0-1.21.11.jar
+# 当前版本：build\libs\chunkgovernor-1.0.1-1.21.11.jar
 ```
 
 Linux/macOS：

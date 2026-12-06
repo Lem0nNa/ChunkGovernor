@@ -102,6 +102,7 @@ public final class CommandRoot {
                 DashCommands.log(),
                 BulkCommands.limit(),
                 refresh(),
+                StateCommands.vanilla(),
                 StateCommands.sync());
     }
 

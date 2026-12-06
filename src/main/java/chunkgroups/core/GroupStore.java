@@ -449,6 +449,9 @@ public final class GroupStore {
                     : parseGroups(groupsJson);
             Teams.LoadedSettings teams = Teams.prepareLoad(root.getAsJsonArray("teams"),
                     root.getAsJsonObject("quota"));
+            for (ChunkGroup group : parsed.values()) {
+                group.speedPercent = Teams.normalizeSpeedForMode(group.speedPercent, teams.vanillaMode());
+            }
             return new LoadPlan(parsed, teams, version, root, false);
         } catch (IOException e) {
             throw e;

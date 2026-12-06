@@ -222,6 +222,10 @@ final class GroupEditor {
 
     void restoreGuardEdit(ChunkGroup group, GroupMode mode, int speed, long dueTick, GroupMode dueState) {
         requireExistingGroup(group);
+        String speedError = chunkgroups.core.Teams.validateSpeed(speed);
+        if (speedError != null) {
+            throw new IllegalStateException(speedError);
+        }
         boolean previous = Quotas.internalChange();
         Quotas.setInternal(true);
         try {
@@ -265,6 +269,10 @@ final class GroupEditor {
             return "ACCOUNTING_FAULT_ACTIVE";
         }
         int clamped = Math.max(0, Math.min(Groups.MAX_SPEED, percent));
+        String vanillaError = chunkgroups.core.Teams.validateSpeed(clamped);
+        if (vanillaError != null) {
+            return vanillaError;
+        }
         String quotaError = QuotaAdmission.admitSpeed(group, clamped);
         if (quotaError != null) {
             return quotaError;

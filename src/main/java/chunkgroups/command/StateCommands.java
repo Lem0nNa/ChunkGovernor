@@ -396,4 +396,66 @@ final class StateCommands {
                 ? "已开启静默：守护/紧急/配额提示不再进你的聊天栏（命令回执照发，客户端照常取数）"
                 : "已关闭静默：恢复接收守护/紧急/配额提示");
     }
+
+    /** /cg vanilla [off|throttle|strict]：纯原版治理三态模式（OP）。 */
+    static LiteralArgumentBuilder<CommandSourceStack> vanilla() {
+        return Commands.literal("vanilla")
+                .requires(CommandSupport::isOp)
+                .executes(ctx -> CommandSupport.ok(ctx.getSource(),
+                        "纯原版模式 = " + chunkgroups.core.Teams.vanillaModeLabel()))
+                .then(Commands.literal("off")
+                        .executes(ctx -> setVanillaMode(ctx.getSource(),
+                                chunkgroups.core.Teams.VanillaMode.OFF)))
+                .then(Commands.literal("full")
+                        .executes(ctx -> setVanillaMode(ctx.getSource(),
+                                chunkgroups.core.Teams.VanillaMode.OFF)))
+                .then(Commands.literal("throttle")
+                        .executes(ctx -> setVanillaMode(ctx.getSource(),
+                                chunkgroups.core.Teams.VanillaMode.THROTTLE)))
+                .then(Commands.literal("slow")
+                        .executes(ctx -> setVanillaMode(ctx.getSource(),
+                                chunkgroups.core.Teams.VanillaMode.THROTTLE)))
+                .then(Commands.literal("strict")
+                        .executes(ctx -> setVanillaMode(ctx.getSource(),
+                                chunkgroups.core.Teams.VanillaMode.STRICT)))
+                .then(Commands.literal("on")
+                        .executes(ctx -> setVanillaMode(ctx.getSource(),
+                                chunkgroups.core.Teams.VanillaMode.STRICT)));
+    }
+
+    private static int setVanillaMode(CommandSourceStack src, chunkgroups.core.Teams.VanillaMode mode) {
+        chunkgroups.core.Teams.VanillaMode prev = chunkgroups.core.Teams.vanillaMode;
+        for (ChunkGroup group : Groups.all().values()) {
+            if (Groups.hasAccountingFault(group)
+                    && chunkgroups.core.Teams.normalizeSpeedForMode(group.speedPercent, mode) != group.speedPercent) {
+                return CommandSupport.fail(src, "请先处理组 " + group.name + " 的账务故障，再切换原版模式");
+            }
+        }
+        chunkgroups.core.Teams.vanillaMode = mode;
+        int adjusted = 0;
+        if (mode != chunkgroups.core.Teams.VanillaMode.OFF) {
+            chunkgroups.ext.RandomTickControl.INSTANCE.setMode(
+                    chunkgroups.ext.RandomTickControl.Mode.VANILLA_PARITY);
+            boolean previousInternal = chunkgroups.core.Quotas.internalChange();
+            chunkgroups.core.Quotas.setInternal(true);
+            try {
+                for (ChunkGroup group : Groups.all().values()) {
+                    int target = chunkgroups.core.Teams.normalizeSpeedForMode(group.speedPercent, mode);
+                    if (target != group.speedPercent && !Groups.hasAccountingFault(group)) {
+                        String err = Groups.setSpeed(group, target);
+                        if (err == null) {
+                            adjusted++;
+                        }
+                    }
+                }
+            } finally {
+                chunkgroups.core.Quotas.setInternal(previousInternal);
+            }
+        }
+        Groups.save();
+        chunkgroups.core.Audit.log("admin", "纯原版模式", prev.name() + " -> " + mode.name()
+                + (adjusted > 0 ? "（已收敛 " + adjusted + " 个组）" : ""));
+        return CommandSupport.ok(src, "纯原版模式 -> " + chunkgroups.core.Teams.vanillaModeLabel()
+                + (adjusted > 0 ? "（已收敛 " + adjusted + " 个现有组速度）" : ""));
+    }
 }

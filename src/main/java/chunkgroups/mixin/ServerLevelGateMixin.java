@@ -36,6 +36,7 @@ public class ServerLevelGateMixin {
         return server != null && server.isSameThread();
     }
 
+    @org.spongepowered.asm.mixin.Unique
     private String chunkgroups$dim() {
         return Groups.dim((ServerLevel) (Object) this);
     }

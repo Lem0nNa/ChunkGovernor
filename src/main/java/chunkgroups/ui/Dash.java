@@ -258,6 +258,10 @@ public final class Dash {
         p.append(btn("\u00a7a[follow-speed] ", "/cg randomtick mode follow-speed"));
         p.append(btn("\u00a7e[原版] ", "/cg randomtick mode vanilla-parity"));
         p.append(btn("\u00a77[off] ", "/cg randomtick mode off"));
+        p.append(text("\n\u00a7f纯原版模式 \u00a7a" + Teams.vanillaModeLabel() + " "));
+        p.append(btn("\u00a77[off] ", "/cg vanilla off"));
+        p.append(btn("\u00a7e[throttle·允许降速] ", "/cg vanilla throttle"));
+        p.append(btn("\u00a7a[strict·仅0/100] ", "/cg vanilla strict"));
         p.append(btn("\u00a7b[刷新] ", "/cg admin"));
         send(src, p);
     }

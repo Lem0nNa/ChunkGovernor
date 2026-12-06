@@ -62,6 +62,7 @@ public final class TurboService {
                 if (loaded.isEmpty()) {
                     continue;
                 }
+                hopperWakeup.prepare(loaded);
                 Set<Long> keys = targets.computeIfAbsent(level, ignored -> new HashSet<>());
                 for (LevelChunk chunk : loaded) {
                     keys.add(chunk.getPos().toLong());

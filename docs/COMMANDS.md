@@ -208,3 +208,6 @@
 | `/cg log since <分钟> [page <页>]`、`/cg log q <页> <查询式>` | OP | 按时间或复合条件查询。 |
 | `/cg log stat`、`/cg log json [数量]`、`/cg log export` | OP | 日志统计、机器可读输出与导出。 |
 
+## 原版治理
+
+OP 使用 `/cg vanilla [off|throttle|strict]`。throttle 允许 0/25/50/75/100%，strict 仅允许 0/100%。锁定模式固定随机刻为原版倍率；off 解除限制，已有速度不回滚。旧存档默认 off。

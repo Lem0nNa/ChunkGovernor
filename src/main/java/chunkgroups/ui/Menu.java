@@ -179,21 +179,25 @@ public final class Menu {
 
     private static void appendControls(CommandSourceStack src, ChunkGroup group,
                                        MutableComponent top, boolean sameDim) {
-        top.append(Component.literal("\n\u00a7f[随机刻] "));
-        top.append(btn("\u00a7a[auto] ", "/cg menu " + group.name + " rtauto"));
-        int rtMax = chunkgroups.ext.RandomTickControl.INSTANCE.max();
-        for (int v : new int[]{0, 1, 2, 4, 5}) {
-            if (v > rtMax) {
-                continue;
+        if (chunkgroups.core.Teams.isVanillaLocked()) {
+            top.append(Component.literal("\n\u00a77[随机刻] 原版锁定（1x）"));
+        } else {
+            top.append(Component.literal("\n\u00a7f[随机刻] "));
+            top.append(btn("\u00a7a[auto] ", "/cg menu " + group.name + " rtauto"));
+            int rtMax = chunkgroups.ext.RandomTickControl.INSTANCE.max();
+            for (int v : new int[]{0, 1, 2, 4, 5}) {
+                if (v > rtMax) {
+                    continue;
+                }
+                String color = switch (v) {
+                    case 0 -> "\u00a7c";
+                    case 1 -> "\u00a7f";
+                    case 2 -> "\u00a7b";
+                    case 4 -> "\u00a7d";
+                    default -> "\u00a7e";
+                };
+                top.append(btn(color + "[" + v + "] ", "/cg menu " + group.name + " rt" + v));
             }
-            String color = switch (v) {
-                case 0 -> "\u00a7c";
-                case 1 -> "\u00a7f";
-                case 2 -> "\u00a7b";
-                case 4 -> "\u00a7d";
-                default -> "\u00a7e";
-            };
-            top.append(btn(color + "[" + v + "] ", "/cg menu " + group.name + " rt" + v));
         }
         top.append(Component.literal(" \u00a77当前 "
                 + chunkgroups.ext.RandomTickControl.INSTANCE.show(
@@ -268,14 +272,27 @@ public final class Menu {
         top.append(btn("\u00a77[unload·卸载] ", "/cg menu " + group.name + " unload"));
 
         top.append(Component.literal("\n\u00a7f[速度 " + group.speedPercent + "%] "));
-        top.append(btn("\u00a7e[-25%] ", "/cg menu " + group.name + " sdown"));
-        top.append(btn("\u00a7a[+25%] ", "/cg menu " + group.name + " sup"));
-        top.append(btn("\u00a7a[100%] ", "/cg menu " + group.name + " s100"));
-        top.append(btn("\u00a7e[50%] ", "/cg menu " + group.name + " s50"));
-        top.append(btn("\u00a76[25%] ", "/cg menu " + group.name + " s25"));
-        top.append(btn("\u00a7c[0%] ", "/cg menu " + group.name + " s0"));
-        top.append(btn("\u00a7d[200%] ", "/cg menu " + group.name + " s200"));
-        top.append(btn("\u00a75[500%] ", "/cg menu " + group.name + " s500"));
+        if (chunkgroups.core.Teams.isStrictVanilla()) {
+            top.append(btn("\u00a7a[100%·原速] ", "/cg menu " + group.name + " s100"));
+            top.append(btn("\u00a7c[0%·冻结] ", "/cg menu " + group.name + " s0"));
+        } else if (chunkgroups.core.Teams.vanillaMode == chunkgroups.core.Teams.VanillaMode.THROTTLE) {
+            top.append(btn("\u00a7e[-25%] ", "/cg menu " + group.name + " sdown"));
+            top.append(btn("\u00a7a[+25%] ", "/cg menu " + group.name + " sup"));
+            top.append(btn("\u00a7a[100%] ", "/cg menu " + group.name + " s100"));
+            top.append(btn("\u00a7b[75%] ", "/cg menu " + group.name + " s75"));
+            top.append(btn("\u00a7e[50%] ", "/cg menu " + group.name + " s50"));
+            top.append(btn("\u00a76[25%] ", "/cg menu " + group.name + " s25"));
+            top.append(btn("\u00a7c[0%] ", "/cg menu " + group.name + " s0"));
+        } else {
+            top.append(btn("\u00a7e[-25%] ", "/cg menu " + group.name + " sdown"));
+            top.append(btn("\u00a7a[+25%] ", "/cg menu " + group.name + " sup"));
+            top.append(btn("\u00a7a[100%] ", "/cg menu " + group.name + " s100"));
+            top.append(btn("\u00a7e[50%] ", "/cg menu " + group.name + " s50"));
+            top.append(btn("\u00a76[25%] ", "/cg menu " + group.name + " s25"));
+            top.append(btn("\u00a7c[0%] ", "/cg menu " + group.name + " s0"));
+            top.append(btn("\u00a7d[200%] ", "/cg menu " + group.name + " s200"));
+            top.append(btn("\u00a75[500%] ", "/cg menu " + group.name + " s500"));
+        }
     }
 
     /**
@@ -374,6 +391,10 @@ public final class Menu {
     }
 
     private static void setRandomTicks(CommandSourceStack src, ChunkGroup group, int value) {
+        if (chunkgroups.core.Teams.isVanillaLocked()) {
+            src.sendSystemMessage(Component.literal("当前已启用纯原版模式，随机刻已锁定为原版 1×"));
+            return;
+        }
         if (Groups.hasAccountingFault(group)) {
             src.sendSystemMessage(Component.literal("组存在未确认的账务故障，请先 /cg ack"));
             return;
@@ -419,8 +440,10 @@ public final class Menu {
             case "normal" -> quotaError = Groups.setState(group, GroupMode.NORMAL);
             case "unload" -> quotaError = Groups.setState(group, GroupMode.UNLOADED);
             case "sdown" -> quotaError = Groups.setSpeed(group, Math.max(0, group.speedPercent - 25));
-            case "sup" -> quotaError = Groups.setSpeed(group, Math.min(Groups.MAX_SPEED, group.speedPercent + 25));
+            case "sup" -> quotaError = Groups.setSpeed(group,
+                    Math.min(Teams.isVanillaLocked() ? 100 : Groups.MAX_SPEED, group.speedPercent + 25));
             case "s100" -> quotaError = Groups.setSpeed(group, 100);
+            case "s75" -> quotaError = Groups.setSpeed(group, 75);
             case "s50" -> quotaError = Groups.setSpeed(group, 50);
             case "s25" -> quotaError = Groups.setSpeed(group, 25);
             case "s0" -> quotaError = Groups.setSpeed(group, 0);

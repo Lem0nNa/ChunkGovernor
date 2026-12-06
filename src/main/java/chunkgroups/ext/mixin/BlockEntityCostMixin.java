@@ -54,19 +54,21 @@ public class BlockEntityCostMixin {
         }
         BlockPos pos = ticker.getPos();
         String dim = ExtRuntime.dim();
+        if (pos == null || dim == null) {
+            original.call(ticker);
+            return;
+        }
+        int x = pos.getX() >> 4;
+        int z = pos.getZ() >> 4;
+        if (ExtRuntime.ownerOf(dim, x, z) == null) {
+            Metrics.beNoOwner++;
+            original.call(ticker);
+            return;
+        }
         long start = System.nanoTime();
         original.call(ticker);
         long nanos = System.nanoTime() - start;
         try {
-            if (pos == null || dim == null) {
-                return;
-            }
-            int x = pos.getX() >> 4;
-            int z = pos.getZ() >> 4;
-            if (ExtRuntime.ownerOf(dim, x, z) == null) {
-                Metrics.beNoOwner++;
-                return;
-            }
             Metrics.blockEntityTicks++;
             CostMeter.INSTANCE.addBlockEntity(dim, ChunkPos.asLong(x, z), nanos);
         } catch (RuntimeException t) {

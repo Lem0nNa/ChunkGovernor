@@ -26,7 +26,7 @@ public class ServerLevelLoginMixin {
     private void chunkgroups$activateForLogin(ChunkPos pos, int max, CallbackInfo ci) {
         try {
             Groups.forceActivateAt((ServerLevel) (Object) this, pos);
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
         }
     }
 }

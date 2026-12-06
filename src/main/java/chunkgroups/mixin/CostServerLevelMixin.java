@@ -27,13 +27,13 @@ public class CostServerLevelMixin {
             original.call(entity);
             return;
         }
-        boolean owned = ExtRuntime.ownerOf(dim, key) != null;
+        if (ExtRuntime.ownerOf(dim, key) == null) {
+            original.call(entity);
+            return;
+        }
         long start = System.nanoTime();
         original.call(entity);
-        long nanos = System.nanoTime() - start;
-        if (owned) {
-            CostMeter.INSTANCE.addEntity(dim, key, nanos);
-        }
+        CostMeter.INSTANCE.addEntity(dim, key, System.nanoTime() - start);
     }
 
     @org.spongepowered.asm.mixin.Unique

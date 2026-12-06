@@ -321,6 +321,10 @@ public final class BulkCommands {
      * 已经低于上限的组（0% 冻结、25%/50% 降速）不该被它顺手拉高。
      */
     private static int capSpeed(CommandSourceStack src, int cap) {
+        String error = chunkgroups.core.Teams.validateSpeed(cap);
+        if (error != null) {
+            return CommandSupport.fail(src, error);
+        }
         int changed = 0;
         int failed = 0;
         int skipped = 0;
@@ -373,6 +377,9 @@ public final class BulkCommands {
      * 玩家命令路径，这里是管理员批量口径，改完统一 save + 审计，逐组刷一屏回执没有意义。
      */
     private static int forceRandTicks(CommandSourceStack src, int value) {
+        if (chunkgroups.core.Teams.isVanillaLocked()) {
+            return CommandSupport.fail(src, "随机刻已锁定为原版 1×；如需修改请先 /cg vanilla off");
+        }
         int maxAllowed = chunkgroups.ext.RandomTickControl.INSTANCE.max();
         if (value > maxAllowed) {
             return CommandSupport.fail(src, "超过当前随机刻上限：" + value + " > " + maxAllowed);
